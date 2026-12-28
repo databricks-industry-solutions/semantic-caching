@@ -1,0 +1,29 @@
+[project]
+name = "semantic-caching"
+version = "0.2.0"
+description = "Semantic caching for RAG chatbots on Databricks: notebooks plus a Databricks App"
+readme = "README.md"
+requires-python = ">=3.11"
+# Runtime dependencies of the Databricks App (app.py). uv.lock pins the full set, which is
+# what Databricks Apps installs (no dependency resolution at deploy time). The notebooks
+# install their packages with %pip instead.
+dependencies = [
+    "databricks-langchain>=0.23",
+    # langchain-mcp-adapters (imported by databricks-langchain) is not compatible with mcp 2.x yet
+    "mcp<2",
+    "mlflow>=3.5",
+    "databricks-sdk>=0.81",
+    "streamlit>=1.45",
+]
+
+[dependency-groups]
+# Local tooling only; never installed in the Databricks App (see default-groups below).
+dev = ["pytest>=8"]
+
+[tool.uv]
+# An application, not a library: install dependencies only.
+package = false
+default-groups = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

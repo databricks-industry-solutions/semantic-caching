@@ -1,0 +1,16 @@
+# Databricks App runtime configuration. The resources referenced with valueFrom are
+# attached by 06_deploy_app; the app's service principal gets access to each of them.
+command: ["streamlit", "run", "app.py"]
+env:
+  - name: SC_LLM_ENDPOINT          # chat model (resource "llm")
+    valueFrom: llm
+  - name: SC_EMBEDDING_ENDPOINT    # embedding model for cache lookups (resource "embedding")
+    valueFrom: embedding
+  - name: SC_DOCS_INDEX            # documentation index for retrieval (resource "docs-index")
+    valueFrom: docs-index
+  - name: SC_CACHE_INDEX           # semantic cache index (resource "cache-index")
+    valueFrom: cache-index
+  - name: MLFLOW_EXPERIMENT_ID     # traces of every question (resource "experiment")
+    valueFrom: experiment
+  - name: MLFLOW_DISABLE_AGENT_HINT
+    value: "1"
