@@ -1,0 +1,62 @@
+# Optional: run the whole accelerator end to end as a serverless Lakeflow Job,
+# ending with the deployment of the Databricks App.
+#
+#   databricks bundle deploy --profile <profile> --var catalog=<catalog>
+#   databricks bundle run semantic_caching --profile <profile>
+bundle:
+  name: semantic-caching
+
+variables:
+  catalog:
+    description: Catalog for the tables and Vector Search indexes (created if it doesn't exist and you have permission)
+    default: semantic_cache_solacc
+  schema:
+    description: Schema for the tables and Vector Search indexes
+    default: chatbot_rag
+  vector_search_endpoint:
+    description: Vector Search endpoint (a STANDARD endpoint is created if it doesn't exist)
+    default: semantic_cache_vs_endpoint
+  experiment_name:
+    description: MLflow experiment in the deploying user's home folder
+    default: semantic_cache_solacc
+  app_name:
+    description: Name of the Databricks App created by 06_deploy_app (max 30 characters)
+    default: semantic-cache-chatbot
+
+targets:
+  default:
+    default: true
+
+resources:
+  jobs:
+    semantic_caching:
+      name: semantic-caching
+      # STANDARD: an on-demand demo run with no deadline; cheaper than PERFORMANCE_OPTIMIZED.
+      performance_target: STANDARD
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema, default: "${var.schema}"}
+        - {name: vector_search_endpoint, default: "${var.vector_search_endpoint}"}
+        - {name: experiment_name, default: "${var.experiment_name}"}
+        - {name: app_name, default: "${var.app_name}"}
+      # Every task runs on serverless compute; the notebooks install their packages with %pip.
+      tasks:
+        - task_key: introduction
+          notebook_task: {notebook_path: ./00_introduction.ipynb}
+        - task_key: data_preparation
+          notebook_task: {notebook_path: ./01_data_preparation.ipynb}
+        - task_key: rag_chatbot
+          depends_on: [{task_key: data_preparation}]
+          notebook_task: {notebook_path: ./02_rag_chatbot.ipynb}
+        - task_key: rag_chatbot_with_cache
+          depends_on: [{task_key: rag_chatbot}]
+          notebook_task: {notebook_path: ./03_rag_chatbot_with_cache.ipynb}
+        - task_key: evaluate
+          depends_on: [{task_key: rag_chatbot_with_cache}]
+          notebook_task: {notebook_path: ./04_evaluate.ipynb}
+        - task_key: cache_eviction
+          depends_on: [{task_key: evaluate}]
+          notebook_task: {notebook_path: ./05_cache_eviction.ipynb}
+        - task_key: deploy_app
+          depends_on: [{task_key: evaluate}]
+          notebook_task: {notebook_path: ./06_deploy_app.ipynb}

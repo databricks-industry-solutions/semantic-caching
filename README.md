@@ -1,7 +1,8 @@
 <img src=https://raw.githubusercontent.com/databricks-industry-solutions/.github/main/profile/solacc_logo.png width="600px">
 
-[![DBR](https://img.shields.io/badge/DBR-CHANGE_ME-red?logo=databricks&style=for-the-badge)](https://docs.databricks.com/release-notes/runtime/CHANGE_ME.html)
-[![CLOUD](https://img.shields.io/badge/CLOUD-CHANGE_ME-blue?logo=googlecloud&style=for-the-badge)](https://databricks.com/try-databricks)
+[![Databricks](https://img.shields.io/badge/Databricks-Solution_Accelerator-FF3621?style=for-the-badge&logo=databricks)](https://databricks.com)
+[![Serverless](https://img.shields.io/badge/Compute-Serverless-00A1C9?style=for-the-badge)](https://docs.databricks.com/aws/en/compute/serverless/)
+[![Databricks Apps](https://img.shields.io/badge/Databricks-Apps-00A1C9?style=for-the-badge)](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/)
 
 ## Business Problem
 Generative AI systems are transforming industries, with methods like Retrieval Augmented Generation (RAG) and Compound AI systems at the forefront. These systems enhance tasks like information retrieval, decision-making, and content generation but can come with high computational costs.
@@ -11,7 +12,23 @@ Semantic caching is a technique widely used to reduce the computational demands 
 Databricks offers an ideal platform for building AI agents with semantic caching through its Mosaic AI solution. It provides integrated components like a vector database, agent framework / evaluation, all governed centrally. This solution accelerator implements semantic caching, optimizing response times and reducing computational overhead for similar queries.
 
 ## Reference Architecture
-<img src='https://github.com/databricks-industry-solutions/semantic-caching/blob/main/image/architecture.png' width=800>
+<img src='image/architecture.png' width=800>
+
+## Getting Started
+
+Clone this repository into a Databricks [Git folder](https://docs.databricks.com/aws/en/repos/), attach the notebooks to **serverless compute**, and run them in order:
+
+| Notebook | What it does |
+|----------|--------------|
+| `00_introduction` | How semantic caching works, and how to choose the similarity threshold |
+| `01_data_preparation` | Loads Databricks documentation and creates the Vector Search index for RAG |
+| `02_rag_chatbot` | Builds the standard RAG chatbot (LangChain in an MLflow `ResponsesAgent`) |
+| `03_rag_chatbot_with_cache` | Creates and warms the semantic cache, and builds the chatbot with caching |
+| `04_evaluate` | Compares quality (MLflow LLM judges), latency and cache hit rate of both chatbots |
+| `05_cache_eviction` | FIFO and LRU eviction to keep the cache at a bounded size |
+| `06_deploy_app` | Deploys both chatbots side by side as a Databricks App |
+
+See [RUNME.md](./RUNME.md) for details, including how to run everything as one job.
 
 ## [Vector Lab](https://www.youtube.com/@VectorLab) - Optimise RAG applications with semantic caching on Databricks
 
@@ -30,3 +47,10 @@ Any issues discovered through the use of this project should be filed as GitHub 
 ## License
 
 &copy; 2024 Databricks, Inc. All rights reserved. The source in this notebook is provided subject to the Databricks License [https://databricks.com/db-license-source].  All included or referenced third party libraries are subject to the licenses set forth below.
+
+| library | description | license | source |
+|---------|-------------|---------|--------|
+| databricks-langchain | LangChain integrations for Databricks | Apache 2.0 | https://github.com/databricks/databricks-ai-bridge |
+| langchain | Framework for building LLM applications | MIT | https://github.com/langchain-ai/langchain |
+| mlflow | Platform for the ML and GenAI lifecycle | Apache 2.0 | https://github.com/mlflow/mlflow |
+| streamlit | Framework for data apps | Apache 2.0 | https://github.com/streamlit/streamlit |
