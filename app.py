@@ -4,6 +4,7 @@ Both chatbots run in this process (see chain/). The app authenticates as its own
 principal; its resources (app.yaml) grant access to the LLM and embedding endpoints, the two
 Vector Search indexes and the MLflow experiment that receives the traces.
 """
+import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,8 @@ from chain.chain import StandardRAGAgent
 from chain.chain_cache import CachedRAGAgent
 from chain.rag import response_text
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 st.set_page_config(page_title="Semantic caching for RAG", page_icon="⚡", layout="wide")
 
@@ -69,7 +72,9 @@ def show_answer(column, title, result):
 
 
 config, _, _ = load_agents()
-user = st.context.headers.get("X-Forwarded-Email") or "user"
+# Cache entries are shared by all app users, so they are tagged with a generic creator
+# rather than the signed-in user's email.
+user = "app_user"
 history = st.session_state.setdefault("history", [])
 
 st.title("⚡ Semantic caching for RAG")
@@ -91,8 +96,9 @@ if question:
         try:
             standard_result, cached_result = ask_both(question, user)
             history.append({"question": question, "standard": standard_result, "cached": cached_result})
-        except Exception as e:
-            st.error(f"Something went wrong: {e}")
+        except Exception:
+            logger.exception("Answering %r failed", question)
+            st.error("Something went wrong while answering. Please try again; the app logs have the details.")
 
 with st.sidebar:
     if history:
